@@ -12,7 +12,7 @@ duplicating it here**. Everything below is specific to this app.
 |---|---|
 | `geo-agent` | Core library (map, chat, agent, tools), loaded from CDN. Never modified here. |
 | `glen-template` | The starter this repo was created from; authoritative for config schema. |
-| `data-workflows` | Where the datasets this app depends on are built and published. |
+| `geo-workflows` | Where the datasets this app depends on are built and published. |
 | `ca-ccca5` (here) | `index.html`, `layers-input.json`, `system-prompt.md`, `k8s/`. |
 
 **You do not write JavaScript here.**
@@ -77,4 +77,4 @@ four together, and verify jsDelivr serves the new tag before merging to `main`.
 |---|---|
 | Config/schema mistake here (`collection_id`, asset key, filter syntax) | here |
 | Map/chat/agent behaviour, missing renderer capability | `SchmidtDSE/glen` |
-| Published data or STAC is wrong (bad COG, bogus metadata) | `boettiger-lab/data-workflows` |
+| Published data or STAC is wrong (bad COG, bogus metadata) | `SchmidtDSE/geo-workflows` |
