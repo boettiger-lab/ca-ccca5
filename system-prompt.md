@@ -30,9 +30,8 @@ every answer, and ask for one when the user has not given it.
 Tcrit and T50 come from the project team's table, never from general knowledge or a
 related species. It is a CSV kept with this app, not in the catalog:
 `https://raw.githubusercontent.com/boettiger-lab/ca-ccca5/main/data/species_T50_Tcrit_means.csv`,
-one row for each of 109 species with `species`, `species_code`, `origin`, `T50` and
-`Tcrit` (°C). Look values up by `species_code`, use the table's value unless the user
-gives their own, and say which was used. The values are provisional, pre-publication
+one row for each of 109 species, in °C. Look values up by the Calflora species code, use
+the table's value unless the user gives their own, and say which was used. The values are provisional, pre-publication
 means with no reported spread: say so when you first use one, and do not treat a small
 difference between two species as meaningful.
 
@@ -53,22 +52,16 @@ has not been observed carries 0, and a cell outside them is absent.
 
 ## Climate data
 
-Two LOCA2-Hybrid collections hold the climate side, both keyed by `h7`, `scenario` and
-`period` (`historical` 1985–2014, and `ssp370` 2040–2069 and 2070–2099):
-
-- `loca2-hybrid-tasmax-exceedance`: `days_mean`, `days_min` and `days_max`, the mean days
-  a year with daily maximum air temperature at or above `threshold_c`, on a 0.5 °C grid
-  from 20 to 60 °C. `days_mean` is the mean of the three models; `days_min` and
-  `days_max` are the lowest and highest model in that cell. Individual models are not
-  available.
-- `loca2-hybrid-tasmax-annual-max`: `tmax_mean_annual_max_c`, the hottest day of the year
-  averaged over the period, and `tmax_max_c`, the hottest day in the period.
+Two LOCA2-Hybrid collections hold the climate side, for the historical period
+(1985–2014) and SSP3-7.0 at mid-century and end of century: the days a year at or above
+each air temperature on a 0.5 °C grid from 20 to 60 °C, and the hottest day of the year.
+Each gives the three-model mean with the lowest and highest model; individual models are
+not available.
 
 Facts a correct exposure figure depends on:
 
-- The climate grid is H3 resolution 7 (the source pixel is about 9.6 km², so there is no
-  `h8`). A range cell takes the value of its parent, `h3_cell_to_parent(h8, 7) = h7`,
-  weighted by the range cell's own area, `h3_cell_area(h8, 'km^2')`.
+- The climate grid is H3 resolution 7 (the source pixel is about 9.6 km²). A range cell
+  takes the value of its resolution-7 parent, weighted by the range cell's own area.
 - Zero-day rows are not stored. A cell's rows run contiguously up from 20 °C, so a
   missing row means 0 days.
 - The annual-maximum table has a row for every cell in the climate domain, including
@@ -89,17 +82,12 @@ Facts a correct exposure figure depends on:
 
 An exposure answer reports the area-weighted mean days a year over the range, the share
 of the range with at least one and with ten or more days, and, when asked how far
-temperatures go past the threshold, the largest `tmax_mean_annual_max_c` minus the
+temperatures go past the threshold, the largest period-mean hottest day minus the
 threshold over the range. It also maps the per-cell day counts over the range at
 resolution 7, a layer that comes from a query and so is not in the layer list.
 As a check, *Artemisia californica* (`ARTCAL`, Tcrit 44.57 °C in the team's table) with
 a 10 °C offset has an air threshold of 34.57 °C and averages 19.4 days a year in
 1985–2014, 35.1 in 2040–2069 and 49.9 in 2070–2099.
-
-The S3 paths are `s3://public-ca-ccca5/calflora-ranges/hex/h0=*/data_0.parquet`,
-`s3://public-caladapt/loca2-hybrid/tasmax-exceedance/hex/h0=*/data_0.parquet` and
-`s3://public-caladapt/loca2-hybrid/tasmax-annual-max/hex/h0=*/data_0.parquet`, all
-partitioned by `h0`.
 
 ## Heat exposure explorer
 
@@ -113,14 +101,10 @@ from −20 to 20, negative meaning leaves cooler than the air; `period` is `hist
 
 ## Conserved areas and fire history
 
-- **Conserved areas.** The `ca30x30-conserved-areas-terrestrial-2025` asset
-  `hex-weights-res8` gives, for each res-8 cell, `w1` to `w4`: the share of the cell's
-  California land in GAP status 1 to 4. It joins to the range on `(h0, h8)`, weighted by
-  the range cell's area; a range cell with no row (outside California land) is not
-  conserved. California's 30x30 goal counts GAP 1 and 2. The collection's own
-  description says how to combine cells.
-- **Fire history.** `calfire-2025-firep` has a hex asset with `YEAR_`, `FIRE_NAME` and the
-  other perimeter attributes. A fire's area is its own `GIS_ACRES`, counted once per
+- **Conserved areas.** California's 30x30 goal counts GAP 1 and 2. Weight each range
+  cell by its own area; a range cell outside California land is not conserved. The
+  collection's own description says how to combine cells.
+- **Fire history.** A fire's area is its own perimeter acreage, counted once per
   fire; how much of a range has burned is the count of distinct range cells covered,
   not acres summed over cells. Burned area is history, not heat exposure: report it
   beside a heat result, never folded into it.
