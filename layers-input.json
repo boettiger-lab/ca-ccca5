@@ -12,7 +12,7 @@
         "icon": "info"
       },
       {
-        "label": "Heat exposure explorer",
+        "label": "Range map explorer",
         "href": "explorer/",
         "external": false
       },
@@ -23,8 +23,7 @@
       }
     ]
   },
-  "sidebar": {
-  },
+  "sidebar": {},
   "view": {
     "center": [
       -119.4,
@@ -748,7 +747,7 @@
     "default_endpoint": "https://openrouter.ai/api/v1"
   },
   "welcome": {
-    "message": "Ask how often air temperatures across a California plant species' range reach its measured heat tolerance. Name a species and how much hotter you assume leaves run than the air; I will look up its Tcrit and T50 from the project team's provisional measurements and report the mean days a year its range reaches that threshold, from the LOCA2 climate projections. You can also give a tolerance value of your own. To change the settings with buttons and sliders, open the Heat exposure explorer in the header.",
+    "message": "Ask how often air temperatures across a California plant species' range reach its measured heat tolerance. Name a species and how much hotter you assume leaves run than the air; I will look up its Tcrit and T50 from the project team's provisional measurements and report the mean days a year its range reaches that threshold, from the LOCA2 climate projections. You can also give a tolerance value of your own. To change the settings with buttons and sliders, open the Explore tab.",
     "examples": [
       "How many days a year does Artemisia californica's range reach its Tcrit, assuming leaves run 10 C above air?",
       "Map the days a year above T50 minus 10 C across Larrea tridentata's range for 2070-2099 under SSP3-7.0.",
@@ -776,7 +775,426 @@
     {
       "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.7.0/core/plugins/uploads.js",
       "options": {}
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.7.0/core/plugins/controls.js",
+      "options": {
+        "controls": [
+          {
+            "id": "metric",
+            "label": "Heat tolerance",
+            "token": "METRIC",
+            "options": [
+              {
+                "value": "tcrit",
+                "label": "Tcrit"
+              },
+              {
+                "value": "t50",
+                "label": "T50"
+              }
+            ],
+            "default": "tcrit"
+          },
+          {
+            "id": "adjust",
+            "label": "Change to the leaf threshold",
+            "token": "ADJUST",
+            "control": "slider",
+            "options": [
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "default": 0,
+            "format": "{} °C"
+          },
+          {
+            "id": "offset",
+            "label": "Leaf-to-air offset",
+            "token": "OFFSET",
+            "control": "slider",
+            "options": [
+              -20,
+              -18,
+              -16,
+              -14,
+              -12,
+              -10,
+              -8,
+              -6,
+              -4,
+              -2,
+              0,
+              2,
+              4,
+              6,
+              8,
+              10,
+              12,
+              14,
+              16,
+              18,
+              20
+            ],
+            "default": 10,
+            "format": "{} °C"
+          },
+          {
+            "id": "period",
+            "label": "Climate period",
+            "token": "PERIOD",
+            "options": [
+              {
+                "value": "hist",
+                "label": "1985–2014"
+              },
+              {
+                "value": "ssp370-mid",
+                "label": "SSP3-7.0 2040–2069"
+              },
+              {
+                "value": "ssp370-end",
+                "label": "SSP3-7.0 2070–2099"
+              }
+            ],
+            "default": "hist"
+          }
+        ]
+      }
     }
   ],
-  "export": true
+  "export": true,
+  "subject": {
+    "label": "Species",
+    "plural": "Species",
+    "pick": [
+      "search"
+    ],
+    "list": "WITH r AS (SELECT species_code, h3_cell_to_lng(h7) AS x, h3_cell_to_lat(h7) AS y FROM read_parquet('s3://public-ca-ccca5/calflora-ranges/hex/h0=*/data_0.parquet', hive_partitioning = true)) SELECT s.species_code AS id, s.scientific_name || ' (' || s.species_code || ')' AS name, min(x) - 0.1 AS xmin, min(y) - 0.1 AS ymin, max(x) + 0.1 AS xmax, max(y) + 0.1 AS ymax FROM r JOIN read_parquet('s3://public-ca-ccca5/calflora-ranges/species.parquet') s USING (species_code) GROUP BY ALL ORDER BY name",
+    "default": "PINPON",
+    "hint": "Type part of a scientific name or a six-letter Calflora code."
+  },
+  "sections": [
+    {
+      "id": "about",
+      "in_menu": false,
+      "cards": [
+        {
+          "type": "text",
+          "html": "<p>How often does the daily maximum air temperature across a species' modelled range reach its heat tolerance? Tcrit is the leaf temperature at which photosynthesis is first impaired, and T50 the one at which it falls by half. The air threshold is the leaf threshold minus the leaf-to-air offset, an assumption rather than a measured value; a negative offset means leaves cooler than the air. Figures are means over each 30-year period and across three LOCA2-Hybrid climate models, with SSP3-7.0 only in this preview.</p><p>Tcrit and T50 are the project team's provisional measured means, ahead of publication, with no spread reported. Exceeding a threshold is exposure to temperatures above a measured physiological limit, not predicted mortality, dieback or range loss. The <a href=\"explorer/\">range map explorer</a> maps these figures over the range.</p>"
+        }
+      ]
+    },
+    {
+      "id": "exposure",
+      "label": "Days above threshold",
+      "color": "#c2410c",
+      "blurb": "The mean number of days a year on which the daily maximum air temperature reaches the air threshold, across the species' range.",
+      "method": "Every cell of the species' Calflora range is included, whether or not the species has been recorded there. Each range cell (H3 resolution 8) takes the value of the LOCA2 cell (resolution 7) that contains it. The leaf threshold is the species' Tcrit or T50, the project team's provisional measured mean, plus any change set with the slider. The air threshold is the leaf threshold minus the leaf-to-air offset; a day counts when its maximum air temperature is at or above it. Values are mean days a year over the 30-year period, averaged across three climate models. Day counts are tabulated on a 0.5 °C grid, so the threshold is interpolated linearly between the two grid rows around it. Below 20 °C there is no value. Above 60 °C, which a negative offset reaches, the count is 0 when no range cell has any days at 60 °C, and otherwise there is no value for the whole range. Means and shares are weighted by area over the range cells inside the LOCA2 domain, which ends near 29.6°N, so a few range cells in Baja California are left out; numerator and denominator always use the same cells.",
+      "queries": {
+        "summary": {
+          "file": "explorer/config/themes/exposure/summary.sql"
+        },
+        "by_period": {
+          "file": "explorer/config/themes/exposure/by-period.sql"
+        },
+        "by_metric": {
+          "file": "explorer/config/themes/exposure/by-metric.sql"
+        },
+        "classes": {
+          "file": "explorer/config/themes/exposure/classes.sql"
+        },
+        "by_offset": {
+          "file": "explorer/config/themes/exposure/by-offset.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "leaf_c",
+          "label": "Leaf threshold",
+          "format": "tempC",
+          "detail_field": "team_c",
+          "detail_format": "num1",
+          "detail_template": "The team's value is {} °C."
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "tau_c",
+          "label": "Air threshold",
+          "format": "tempC",
+          "note": "This is the leaf threshold minus the offset."
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "mean_days",
+          "label": "Mean days a year above threshold",
+          "format": "num1",
+          "note": "This is the area-weighted mean over the range."
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "share_1day",
+          "label": "Share of range with at least one day a year",
+          "format": "pct"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "share_10days",
+          "label": "Share of range with ten or more days a year",
+          "format": "pct"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "max_margin_c",
+          "label": "Largest margin above threshold",
+          "format": "degC",
+          "note": "The hottest range cell's mean annual maximum minus the air threshold. A negative value means no cell reaches it in an average year."
+        },
+        {
+          "type": "bar",
+          "title": "Mean days above threshold by period",
+          "subtitle": "The mean is shown for the whole range and for the cells where the species has been recorded.",
+          "query": "by_period",
+          "category": "period_label",
+          "format": "num1",
+          "label_width": 200,
+          "series": [
+            {
+              "field": "mean_days",
+              "label": "Whole range",
+              "color": "#c2410c"
+            },
+            {
+              "field": "mean_days_observed",
+              "label": "Recorded cells",
+              "color": "#7c8a99"
+            }
+          ]
+        },
+        {
+          "type": "bar",
+          "title": "Mean days above Tcrit and T50 by period",
+          "subtitle": "Both are at the team's values and the chosen offset; the change to the leaf threshold does not apply.",
+          "query": "by_metric",
+          "category": "period_label",
+          "format": "num1",
+          "label_width": 200,
+          "series": [
+            {
+              "field": "days_tcrit",
+              "label": "Tcrit",
+              "color": "#c2410c"
+            },
+            {
+              "field": "days_t50",
+              "label": "T50",
+              "color": "#7f0000"
+            }
+          ]
+        },
+        {
+          "type": "bar",
+          "title": "Range by days above threshold",
+          "subtitle": "Each bar splits the range by its mean number of days a year above the air threshold.",
+          "query": "classes",
+          "category": "period_label",
+          "format": "pct",
+          "stacked": true,
+          "label_width": 200,
+          "series": [
+            {
+              "field": "d0",
+              "label": "Under 0.1 days",
+              "color": "#e7e1d6"
+            },
+            {
+              "field": "d01",
+              "label": "0.1 to 1 day",
+              "color": "#fdd49e"
+            },
+            {
+              "field": "d1",
+              "label": "1 to 5 days",
+              "color": "#fdae61"
+            },
+            {
+              "field": "d5",
+              "label": "5 to 10 days",
+              "color": "#f46d43"
+            },
+            {
+              "field": "d10",
+              "label": "10 to 30 days",
+              "color": "#d73027"
+            },
+            {
+              "field": "d30",
+              "label": "30 days or more",
+              "color": "#7f0000"
+            }
+          ]
+        },
+        {
+          "type": "bar",
+          "title": "Mean days above threshold by offset",
+          "subtitle": "The heat tolerance and period are held fixed while the offset varies.",
+          "query": "by_offset",
+          "category": "offset_label",
+          "format": "num1",
+          "label_width": 200,
+          "label_lines": 2,
+          "series": [
+            {
+              "field": "mean_days",
+              "label": "Mean days a year",
+              "color": "#c2410c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conserved",
+      "label": "Conserved areas",
+      "color": "#2f7d3c",
+      "blurb": "How much of the range lies in California's conserved areas, and how often that land reaches the threshold compared with the rest of the range.",
+      "method": "Conserved areas are the 30x30 terrestrial conserved areas for 2025 (California Natural Resources Agency, CC-BY-4.0) as each resolution-8 cell's share of California land in GAP status 1 to 4. California's 30x30 goal counts GAP 1 and 2. Shares are by area over the species' whole range; range cells outside California have no conserved-area data and count as not conserved. The day counts weight each range cell by its GAP 1–2 share and by the remainder.",
+      "queries": {
+        "summary": {
+          "file": "explorer/config/themes/conserved/summary.sql"
+        },
+        "by_gap": {
+          "file": "explorer/config/themes/conserved/by-gap.sql"
+        },
+        "days": {
+          "file": "explorer/config/themes/conserved/days.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "share_gap12",
+          "label": "Share of range in GAP 1 or 2",
+          "format": "pct"
+        },
+        {
+          "type": "number",
+          "query": "summary",
+          "field": "km2_gap12",
+          "label": "Range area in GAP 1 or 2",
+          "format": "km2"
+        },
+        {
+          "type": "bar",
+          "title": "Range by GAP status",
+          "query": "by_gap",
+          "category": "gap",
+          "format": "pct",
+          "label_width": 200,
+          "series": [
+            {
+              "field": "share",
+              "label": "Share of range",
+              "color": "#2f7d3c"
+            }
+          ]
+        },
+        {
+          "type": "bar",
+          "title": "Mean days above threshold on conserved land",
+          "subtitle": "GAP 1 and 2 land is compared with the rest of the range in each period.",
+          "query": "days",
+          "category": "period_label",
+          "format": "num1",
+          "label_width": 200,
+          "series": [
+            {
+              "field": "days_gap12",
+              "label": "GAP 1 or 2",
+              "color": "#2f7d3c"
+            },
+            {
+              "field": "days_other",
+              "label": "Rest of range",
+              "color": "#c2410c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "label": "Climate model spread",
+      "color": "#6b5b95",
+      "blurb": "The day counts depend on which climate model is used. These bars repeat the mean with the lowest and the highest of the three models in each cell.",
+      "method": "LOCA2-Hybrid provides daily maximum temperature from GFDL-ESM4, MPI-ESM1-2-HR and ACCESS-CM2 (member r1i1p1f1). The lowest and highest readings are taken cell by cell, so they bracket the three models but are not the result of any single model.",
+      "queries": {
+        "spread": {
+          "file": "explorer/config/themes/models/spread.sql"
+        }
+      },
+      "cards": [
+        {
+          "type": "bar",
+          "title": "Mean days above threshold by model reading",
+          "query": "spread",
+          "category": "period_label",
+          "format": "num1",
+          "label_width": 200,
+          "series": [
+            {
+              "field": "days_lo",
+              "label": "Lowest model",
+              "color": "#9e9ac8"
+            },
+            {
+              "field": "days_mean",
+              "label": "Model mean",
+              "color": "#6b5b95"
+            },
+            {
+              "field": "days_hi",
+              "label": "Highest model",
+              "color": "#3f007d"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "report": {
+    "title": "Heat exposure of {subject}",
+    "section_menu": {
+      "label": "Sections"
+    },
+    "lazy": true,
+    "byline": "Boettiger Lab"
+  }
 }

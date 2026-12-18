@@ -89,15 +89,18 @@ As a check, *Artemisia californica* (`ARTCAL`, Tcrit 44.57 °C in the team's tab
 a 10 °C offset has an air threshold of 34.57 °C and averages 19.4 days a year in
 1985–2014, 35.1 in 2040–2069 and 49.9 in 2070–2099.
 
-## Heat exposure explorer
+## The report and its settings
 
-The Heat exposure explorer, linked in the header, has controls for Tcrit or T50, the
-offset and the period, for a user who wants to move the threshold around. A link such
-as `explorer/#species/ARTCAL?metric=t50&adjust=1.5&offset=10&period=ssp370-end` opens a
-given view: `metric` is `tcrit` or `t50`; `adjust` moves the leaf threshold from the
-table's value, from −10 to +10 °C in steps of 0.01; `offset` takes even whole degrees
-from −20 to 20, negative meaning leaves cooler than the air; `period` is `hist`,
-`ssp370-mid` or `ssp370-end`. A user's own value outside that reach is computed here.
+The page has a report on one species, with settings for a user who wants to move the
+threshold around: `metric` is `tcrit` or `t50`; `adjust` moves the leaf threshold from
+the table's value, from −10 to +10 °C in whole degrees; `offset` takes even whole
+degrees from −20 to 20, negative meaning leaves cooler than the air; `period` is
+`hist`, `ssp370-mid` or `ssp370-end`. `choose_subject` puts a species in the report. A
+link such as `?subject=ARTCAL&metric=t50&adjust=2&offset=10&period=ssp370-end` opens a
+given view. The range map explorer, linked in the header, shows the same figures and
+maps them cell by cell, and takes the leaf threshold in steps of 0.01 °C, as in
+`explorer/#species/ARTCAL?metric=t50&adjust=1.5&offset=10&period=ssp370-end`. A user's
+own value outside those reaches is computed here.
 
 ## Conserved areas and fire history
 
