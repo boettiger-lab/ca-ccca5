@@ -1,5 +1,10 @@
 # Plant Heat Exposure Explorer (config only)
 
+The main page's Explore tab (GLEN v5) now holds the same sections, reading these `.sql` files from
+`layers-input.json`. This page stays for its range map and its 0.01 °C leaf-threshold box, which v5
+cannot yet draw; see the repository's AGENTS.md. A change to a theme's SQL changes both pages, and a
+new query or card must be added in both `theme.json` and `layers-input.json`.
+
 A no-LLM explorer served at `/explorer/`, beside the map-and-chat app at `/`. Pick a species and
 set the heat tolerance (Tcrit or T50), the leaf threshold, a leaf-to-air offset and a climate
 period. The leaf threshold is a box for a typed value, which starts at the team's measured value for the

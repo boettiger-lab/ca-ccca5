@@ -30,13 +30,22 @@ partner's raw files, and the questions still open with the partner.
 Do not invent collection ids, asset keys, or column names. Take them from the STAC collection and
 the MCP tools (`list_datasets`, `get_schema`).
 
-## Heat exposure explorer — `explorer/` (glen-charts)
+## The Explore tab report and the range map explorer
 
-A second, no-LLM app at `/explorer/`: pick a species, Tcrit or T50, an offset and a period, and see
-the days a year its range reaches the threshold and how much of it is conserved, with a map. It is built on
+The main page's Explore tab is a GLEN v5 report, written in `layers-input.json` (`subject`,
+`sections`, `report`, and the controls plugin's options): pick a species, Tcrit or T50, a change to
+the leaf threshold, an offset and a period, and see the days a year its range reaches the threshold
+and how much of it is conserved.
+
+The older glen-charts page at `/explorer/` (linked as "Range map explorer") shows the same figures
+and also maps them over the range, and takes the leaf threshold in steps of 0.01 °C. GLEN v5 has no
+map card that follows the chosen subject, and no number control relative to a query value, so the
+page stays until it does; then retire it. It is built on
 [glen-charts](https://github.com/SchmidtDSE/glen-charts), pinned in `explorer/index.html`, and is
 config, SQL and small generated files only. See `explorer/README.md`.
 
+- Both pages read the same `.sql` files under `explorer/config/themes/`. The report's sections are
+  the themes' cards, minus the map queries and the `base` query of the relative number box.
 - Edit `explorer/scripts/build-sql.py`, then run it; do not hand-edit the theme `.sql` files.
 - The domain rules below apply to the explorer's labels and notes as much as to the system prompt.
 - The init container copies `explorer/` by name (`k8s/deployment.yaml`).
