@@ -33,8 +33,8 @@
   },
   "collections": [
     {
-      "collection_id": "calflora-ranges",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-ca-ccca5/calflora-ranges/stac-collection.json",
+      "collection_id": "ca-ccca5/calflora-ranges",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-ca-ccca5/calflora-ranges/collection.json",
       "group": "Species ranges (Calflora climate model)",
       "assets": [
         {
@@ -694,8 +694,8 @@
       ]
     },
     {
-      "collection_id": "ca30x30-conserved-areas-terrestrial-2025",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-ca30x30/conserved-areas-terrestrial-2025/stac-collection.json",
+      "collection_id": "ca30x30/conserved-areas-terrestrial-2025",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-ca30x30/conserved-areas-terrestrial-2025/collection.json",
       "assets": [
         {
           "id": "conserved-areas-terrestrial-2025-pmtiles",
@@ -714,8 +714,8 @@
       ]
     },
     {
-      "collection_id": "calfire-2025-firep",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep/stac-collection.json",
+      "collection_id": "fire/calfire-2025/firep",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-fire/calfire-2025/firep/collection.json",
       "assets": [
         {
           "id": "firep-pmtiles",
@@ -732,13 +732,13 @@
       ]
     },
     {
-      "collection_id": "loca2-hybrid-tasmax-exceedance",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-caladapt/loca2-hybrid/tasmax-exceedance/stac-collection.json",
+      "collection_id": "caladapt/loca2-hybrid/tasmax-exceedance",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-caladapt/loca2-hybrid/tasmax-exceedance/collection.json",
       "assets": []
     },
     {
-      "collection_id": "loca2-hybrid-tasmax-annual-max",
-      "collection_url": "https://s3-west.nrp-nautilus.io/public-caladapt/loca2-hybrid/tasmax-annual-max/stac-collection.json",
+      "collection_id": "caladapt/loca2-hybrid/tasmax-annual-max",
+      "collection_url": "https://s3-west.nrp-nautilus.io/public-caladapt/loca2-hybrid/tasmax-annual-max/collection.json",
       "assets": []
     }
   ],
@@ -763,21 +763,21 @@
   },
   "plugins": [
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.9.0/core/plugins/mcp.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/mcp.js",
       "options": {
         "url": "https://duckdb-mcp.nrp-nautilus.io/mcp",
         "prompt": "geospatial-analyst"
       }
     },
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.9.0/core/plugins/hex.js",
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.9.0/core/plugins/charts.js",
-    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.9.0/core/plugins/draw.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/hex.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/charts.js",
+    "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/draw.js",
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.9.0/core/plugins/uploads.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/uploads.js",
       "options": {}
     },
     {
-      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.9.0/core/plugins/controls.js",
+      "url": "https://cdn.jsdelivr.net/gh/SchmidtDSE/glen@v5.12.0/core/plugins/controls.js",
       "options": {
         "controls": [
           {
