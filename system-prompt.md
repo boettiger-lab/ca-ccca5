@@ -95,7 +95,7 @@ The page has a report on one species, with settings for a user who wants to move
 threshold around: `metric` is `tcrit` or `t50`; `adjust` moves the leaf threshold from
 the table's value, from −10 to +10 °C in whole degrees; `offset` takes even whole
 degrees from −20 to 20, negative meaning leaves cooler than the air; `period` is
-`hist`, `ssp370-mid` or `ssp370-end`. `choose_subject` puts a species in the report. A
+`hist`, `ssp370-mid` or `ssp370-end`. Choosing a species as the subject puts it in the report. A
 link such as `?subject=ARTCAL&metric=t50&adjust=2&offset=10&period=ssp370-end` opens a
 given view. The range map explorer, linked in the header, shows the same figures and
 maps them cell by cell, and takes the leaf threshold in steps of 0.01 °C, as in
